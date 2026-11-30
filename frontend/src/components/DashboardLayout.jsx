@@ -1,8 +1,9 @@
-import { useState } from "react";
-import { NavLink, Link, useLocation } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Activity,
   BarChart3,
+  ChevronDown,
   Cpu,
   Database,
   Download,
@@ -11,13 +12,16 @@ import {
   Home,
   Info,
   Layers,
+  LogOut,
   MapPin,
   Menu,
   ShieldAlert,
   TrendingUp,
   Upload,
+  User,
   X,
 } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 import { crimeApi } from "../services/api";
 
 const NAV_ITEMS = [
@@ -31,7 +35,15 @@ const NAV_ITEMS = [
   { to: "/benchmarks", label: "Performance Benchmark", icon: Gauge },
   { to: "/tech-stack", label: "Technology Stack", icon: Cpu },
   { to: "/about", label: "About Project", icon: Info },
+  { to: "/profile", label: "User Profile", icon: User },
 ];
+
+function getInitials(name = "") {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "CI";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 export default function DashboardLayout({
   children,
@@ -39,9 +51,40 @@ export default function DashboardLayout({
   onOpenUpload,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+
   const currentNav =
     NAV_ITEMS.find((item) => item.to === location.pathname) || NAV_ITEMS[0];
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    const handleEsc = (event) => {
+      if (event.key === "Escape") {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, []);
+
+  const handleLogout = async () => {
+    setDropdownOpen(false);
+    setMobileOpen(false);
+    await logout();
+    navigate("/login", { replace: true });
+  };
 
   const SidebarContent = () => (
     <div className="flex h-full flex-col">
@@ -153,7 +196,7 @@ export default function DashboardLayout({
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-300">
+            <span className="hidden xl:inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-300">
               <Database className="h-3.5 w-3.5" />
               {datasetMeta?.is_custom_upload ? "Uploaded CSV" : "Sample Demonstration Data"}
             </span>
@@ -163,7 +206,7 @@ export default function DashboardLayout({
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-[#151F32] px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-blue-500/50 hover:text-white"
             >
               <Upload className="h-3.5 w-3.5 text-cyan-400" />
-              <span>Upload CSV</span>
+              <span className="hidden sm:inline">Upload CSV</span>
             </button>
 
             <a
@@ -171,8 +214,77 @@ export default function DashboardLayout({
               className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600/90 px-3 py-2 text-xs font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-500"
             >
               <Download className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Export Report</span>
+              <span className="hidden md:inline">Export Report</span>
             </a>
+
+            {/* Logged-in User Profile Dropdown */}
+            <div className="relative" ref={dropdownRef}>
+              <button
+                type="button"
+                onClick={() => setDropdownOpen((open) => !open)}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-[#151F32]/90 px-2.5 py-1.5 text-left transition hover:border-cyan-500/50"
+                aria-expanded={dropdownOpen}
+                aria-haspopup="menu"
+              >
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-cyan-500 font-display text-[11px] font-bold text-white">
+                  {getInitials(user?.full_name)}
+                </div>
+                <div className="hidden sm:block max-w-[140px]">
+                  <p className="truncate text-xs font-semibold text-white">
+                    {user?.full_name || "Analyst"}
+                  </p>
+                  <p className="truncate text-[10px] text-slate-400">
+                    @{user?.username || "user"}
+                  </p>
+                </div>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-slate-400 transition-transform ${
+                    dropdownOpen ? "rotate-180 text-cyan-300" : ""
+                  }`}
+                />
+              </button>
+
+              {dropdownOpen && (
+                <div
+                  role="menu"
+                  className="glass-card-glow absolute right-0 mt-2 w-60 rounded-2xl border border-blue-500/30 p-2 z-50"
+                >
+                  <div className="border-b border-slate-800 px-3 py-2.5">
+                    <p className="truncate text-xs font-semibold text-white">
+                      {user?.full_name}
+                    </p>
+                    <p className="truncate text-[11px] text-cyan-300">
+                      @{user?.username}
+                    </p>
+                    <p className="truncate text-[11px] text-slate-400">
+                      {user?.email}
+                    </p>
+                  </div>
+
+                  <div className="pt-1.5 space-y-1">
+                    <Link
+                      to="/profile"
+                      role="menuitem"
+                      onClick={() => setDropdownOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-800/80 hover:text-white"
+                    >
+                      <User className="h-3.5 w-3.5 text-cyan-400" />
+                      <span>Profile</span>
+                    </Link>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-rose-300 transition hover:bg-rose-500/15 hover:text-rose-200"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 

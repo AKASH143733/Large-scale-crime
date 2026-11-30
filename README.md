@@ -2,7 +2,7 @@
 
 **Distributed Law Enforcement Analytics Using the Apache Hadoop Ecosystem**
 
-An enterprise-grade, dark-themed Crime Intelligence & Big Data Analytics web platform built with **React.js, Tailwind CSS, Recharts, Lucide React**, and a modular **Python FastAPI** backend structured for future Apache Hadoop / HDFS / Spark cluster integration.
+An enterprise-grade, dark-themed Crime Intelligence & Big Data Analytics web platform built with **React.js, Tailwind CSS, Recharts, Lucide React**, and a modular **Python Flask + SQLite + Werkzeug** backend structured for future Apache Hadoop / HDFS / Spark cluster integration.
 
 ---
 
@@ -56,7 +56,7 @@ crime-intel-hadoop/
 - **Python 3.10+**
 - **Node.js 18+** and **npm**
 
-### 1. Start the FastAPI Backend
+### 1. Start the Flask Backend
 
 ```bash
 cd backend
@@ -67,13 +67,13 @@ Activate the virtual environment:
 - **Windows (PowerShell)**: `.\.venv\Scripts\Activate.ps1`
 - **macOS / Linux**: `source .venv/bin/activate`
 
-Install dependencies and start Uvicorn:
+Install dependencies and start the Flask server:
 ```bash
 pip install -r requirements.txt
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+python run.py
 ```
 
-Interactive API docs will be available at: `http://127.0.0.1:8000/docs`
+The backend API and SQLite user authentication service will run at `http://127.0.0.1:8000` (health check: `http://127.0.0.1:8000/api/health`).
 
 ### 2. Start the React Frontend
 

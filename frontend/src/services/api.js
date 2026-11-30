@@ -12,19 +12,75 @@ function buildQuery(params = {}) {
 }
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_BASE}${path}`, options);
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    credentials: "include",
+  });
+
   if (!response.ok) {
     let detail = `Request failed (${response.status})`;
     try {
       const errData = await response.json();
-      detail = errData.detail || detail;
+      detail = errData.detail || errData.message || detail;
     } catch {
       // ignore non-json error bodies
     }
-    throw new Error(detail);
+
+    if (
+      response.status === 401 &&
+      !path.startsWith("/auth/login") &&
+      !path.startsWith("/auth/register") &&
+      !path.startsWith("/auth/forgot-password") &&
+      !path.startsWith("/auth/me")
+    ) {
+      window.dispatchEvent(new CustomEvent("auth:unauthorized"));
+    }
+
+    const error = new Error(detail);
+    error.status = response.status;
+    throw error;
   }
+
   return response.json();
 }
+
+export const authApi = {
+  me: () => request("/auth/me"),
+  register: (payload) =>
+    request("/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+  login: (payload) =>
+    request("/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+  logout: () =>
+    request("/auth/logout", {
+      method: "POST",
+    }),
+  updateProfile: (payload) =>
+    request("/auth/profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+  changePassword: (payload) =>
+    request("/auth/change-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+  forgotPassword: (payload) =>
+    request("/auth/forgot-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+};
 
 export const crimeApi = {
   getStats: (filters) => request(`/stats${buildQuery(filters)}`),

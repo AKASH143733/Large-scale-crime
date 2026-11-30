@@ -1,9 +1,12 @@
-# Python / FastAPI
+# Python / Flask
 backend/.venv/
 __pycache__/
 *.py[cod]
 *$py.class
 .env
+*.db
+*.sqlite3
+.secret_key
 
 # Node / React / Vite
 frontend/node_modules/
