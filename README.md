@@ -95,6 +95,18 @@ npm run build
 
 ---
 
+## Permanent Live Deployment (Render)
+
+This repository includes a [`render.yaml`](./render.yaml) Blueprint where Flask + Gunicorn serves both the API (`/api/*`) and the compiled React SPA (`frontend/dist`) on a single permanent `https://` URL.
+
+1. Open **[Deploy to Render](https://render.com/deploy?repo=https://github.com/AKASH143733/Large-scale-crime)** and sign in with GitHub.
+2. Click **Apply** to deploy `crime-intel-hadoop` using [`render.yaml`](./render.yaml).
+3. Copy your live `https://crime-intel-hadoop.onrender.com` (or assigned) URL and add it to the GitHub repository **About → Website** field.
+
+- **GitHub Repository:** https://github.com/AKASH143733/Large-scale-crime
+
+---
+
 ## Key Backend API Endpoints
 
 - `GET /api/health` — Service health check

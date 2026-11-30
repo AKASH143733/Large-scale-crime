@@ -53,6 +53,12 @@ class AuthAndProtectedEndpointsTestCase(unittest.TestCase):
         health = self.client_a.get("/api/health")
         self.assertEqual(health.status_code, 200)
 
+        unknown_api = self.client_a.get("/api/does-not-exist")
+        self.assertEqual(unknown_api.status_code, 404)
+
+        spa_route = self.client_a.get("/login")
+        self.assertEqual(spa_route.status_code, 200)
+
         protected_gets = [
             "/api/auth/me",
             "/api/stats",
