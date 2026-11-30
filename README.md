@@ -2,6 +2,9 @@
 
 **Distributed Law Enforcement Analytics Using the Apache Hadoop Ecosystem**
 
+🌐 **Live Website:** [https://crime-intel-hadoop.onrender.com](https://crime-intel-hadoop.onrender.com)  
+📦 **GitHub Repository:** [https://github.com/AKASH143733/Large-scale-crime](https://github.com/AKASH143733/Large-scale-crime)
+
 An enterprise-grade, dark-themed Crime Intelligence & Big Data Analytics web platform built with **React.js, Tailwind CSS, Recharts, Lucide React**, and a modular **Python Flask + SQLite + Werkzeug** backend structured for future Apache Hadoop / HDFS / Spark cluster integration.
 
 ---
@@ -97,13 +100,14 @@ npm run build
 
 ## Permanent Live Deployment (Render)
 
+- **Live Website URL:** https://crime-intel-hadoop.onrender.com
+- **GitHub Repository:** https://github.com/AKASH143733/Large-scale-crime
+
 This repository includes a [`render.yaml`](./render.yaml) Blueprint where Flask + Gunicorn serves both the API (`/api/*`) and the compiled React SPA (`frontend/dist`) on a single permanent `https://` URL.
 
 1. Open **[Deploy to Render](https://render.com/deploy?repo=https://github.com/AKASH143733/Large-scale-crime)** and sign in with GitHub.
 2. Click **Apply** to deploy `crime-intel-hadoop` using [`render.yaml`](./render.yaml).
-3. Copy your live `https://crime-intel-hadoop.onrender.com` (or assigned) URL and add it to the GitHub repository **About → Website** field.
-
-- **GitHub Repository:** https://github.com/AKASH143733/Large-scale-crime
+3. Copy your live `https://crime-intel-hadoop.onrender.com` URL into the GitHub repository **About → Website** field.
 
 ---
 
